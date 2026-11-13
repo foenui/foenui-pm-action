@@ -1,0 +1,77 @@
+name: Foenui-PM Package Upload
+description: Upload an immutable build artifact to Foenui-PM with server-verified SHA-256 and a published checksum file.
+author: foenui
+
+inputs:
+  source:
+    description: Path to the built artifact in the GitHub Actions workspace.
+    required: true
+  owner:
+    description: Optional legacy override. Normally detected from github.repository_owner automatically.
+    required: false
+  organization:
+    description: Namespace kind. Use auto to detect the GitHub repository owner's account type, or an explicit true/false for compatibility.
+    required: false
+    default: auto
+  package:
+    description: Package name.
+    required: true
+  version:
+    description: Package version, without a leading v when possible.
+    required: true
+  os:
+    description: Target operating system, such as linux or darwin.
+    required: true
+  arch:
+    description: Target architecture, such as amd64 or arm64.
+    required: true
+  overwrite:
+    description: Legacy compatibility input. Must remain false because published artifacts are immutable.
+    required: false
+    default: "false"
+  filename:
+    description: Destination filename. Defaults to the source basename.
+    required: false
+  token:
+    description: Foenui-PM API token; use a GitHub Actions secret.
+    required: true
+  api_url:
+    description: Foenui-PM API base URL.
+    required: false
+    default: https://pm.foenui.net/api/v1
+
+outputs:
+  url:
+    description: Public download URL of the uploaded artifact.
+    value: ${{ steps.upload.outputs.url }}
+  checksum_url:
+    description: Public download URL of the SHA-256 checksum sidecar.
+    value: ${{ steps.upload.outputs.checksum_url }}
+  sha256:
+    description: SHA-256 computed and returned by Foenui-PM.
+    value: ${{ steps.upload.outputs.sha256 }}
+  size:
+    description: Artifact size in bytes.
+    value: ${{ steps.upload.outputs.size }}
+
+runs:
+  using: composite
+  steps:
+    - id: upload
+      shell: bash
+      env:
+        FPM_ACTION_PATH: ${{ github.action_path }}
+        INPUT_SOURCE: ${{ inputs.source }}
+        INPUT_OWNER: ${{ inputs.owner || github.repository_owner }}
+        INPUT_ORGANIZATION: ${{ inputs.organization }}
+        INPUT_REPOSITORY_OWNER_TYPE: ${{ github.event.repository.owner.type }}
+        INPUT_PACKAGE: ${{ inputs.package }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_OS: ${{ inputs.os }}
+        INPUT_ARCH: ${{ inputs.arch }}
+        INPUT_OVERWRITE: ${{ inputs.overwrite }}
+        INPUT_FILENAME: ${{ inputs.filename }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_API_URL: ${{ inputs.api_url }}
+        GH_API_TOKEN: ${{ github.token }}
+      run: bash "$FPM_ACTION_PATH/action/upload.sh"
