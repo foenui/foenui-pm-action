@@ -1,5 +1,5 @@
 name: Foenui-PM Package Upload
-description: Upload an immutable build artifact to Foenui-PM with server-verified SHA-256 and a published checksum file.
+description: Upload a build artifact to Foenui-PM with server-verified SHA-256 and a published checksum file. Versions are immutable except the nightly rolling channel.
 author: foenui
 
 inputs:
@@ -17,7 +17,7 @@ inputs:
     description: Package name.
     required: true
   version:
-    description: Package version, without a leading v when possible.
+    description: Package version, without a leading v when possible. Use nightly for the rolling channel; each nightly upload replaces the previous nightly build for the same os/arch target.
     required: true
   os:
     description: Target operating system, such as linux or darwin.

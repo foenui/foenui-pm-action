@@ -144,6 +144,15 @@ class UploadActionTests(unittest.TestCase):
         self.assertIn(f"sha256={self.digest}\n", output)
         self.assertIn(f"size={len(self.payload)}\n", output)
 
+    def test_nightly_version_is_forwarded_verbatim(self) -> None:
+        self.env["INPUT_VERSION"] = "nightly"
+        result = self.run_action()
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        path, fields, _, _ = MockPackageAPI.requests[0]
+        self.assertEqual(path, "/api/v1/packages/upload")
+        self.assertEqual(fields["version"], "nightly")
+        self.assertEqual(fields["overwrite"], "false")
+
     def test_server_checksum_mismatch_fails_action(self) -> None:
         MockPackageAPI.mismatch = True
         result = self.run_action()
